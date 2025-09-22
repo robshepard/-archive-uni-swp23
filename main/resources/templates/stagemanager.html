@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+		<title th:text="#{stagemanager.header}">Welcome!</title>
+	</head>
+	<body>
+        <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{stagemanager.header}">Stagemanager</h2>
+                <ul class="breadcrumb">
+                    <li>
+                        <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                    </li>
+                    <li class="active" th:text="#{stagemanager.areas.header}">Areas</li>
+                </ul>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{stagemanager.areas.header} + ':'">Areas</div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th th:text="#{stagemanager.area.label.name}">Name</th>
+                            <th th:text="#{general.areatype}">Area Type</th>
+                            <th th:text="#{stagemanager.area.label.capacity}">Capacity</th>
+                            <th th:text="locked">locked</th>
+                            <th th:text="#{stagemanager.area.label.id}">Id</th>
+                            <th th:text="#{general.label.actions}" style="text-align: right">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="area : ${areas}">
+                                <td th:text="${area.name}">Mock name</td>
+                                <td th:switch="${area.type.toUpperCase()}">
+                                    <span th:case="ENTRY">
+                                        <span class="glyphicon glyphicon-qrcode"></span>
+                                        <span th:text="#{general.areatype.entry}">Stage</span>
+                                    </span>
+                                    <span th:case="STAGE">
+                                        <span class="glyphicon glyphicon-music"></span>
+                                        <span th:text="#{general.areatype.stage}">Stage</span>
+                                    </span>
+                                    <span th:case="CATERING">
+                                        <span class="glyphicon glyphicon-cutlery"></span>
+                                        <span th:text="#{general.areatype.catering}">Catering</span>
+                                    </span>
+                                    <span th:case="MEDICAL">
+                                        <span class="glyphicon glyphicon glyphicon-plus"></span>
+                                        <span th:text="#{general.areatype.medical}">Medical</span>
+                                    </span>
+                                </td>
+                                </td>
+                                <td th:text="${area.capacityFormatted}">000</td>
+                                <td>
+                                    <i th:class="${area.isLocked ? 'glyphicon glyphicon-ok'
+                                    : 'glyphicon glyphicon-remove' }"></i>
+                                </td>
+                                <td th:text="${area.id}">000</td>
+                                <td style="text-align: right">
+                                    <form class="form-inline"
+                                          th:action="@{/stagemanager/area/{id}(id=${area.id})}" method="get">
+                                        <button type="submit" class="btn btn-primary"
+                                                th:if="${area.type == 'STAGE'}"
+                                                th:text="#{general.actions.edit}">Edit area</button>
+                                        <button type="submit" class="btn btn-primary" disabled="disabled"
+                                                th:unless="${area.type == 'STAGE'}"
+                                                th:text="#{general.actions.edit}">Edit area</button>
+                                        <button type="submit" class="btn btn-danger"
+                                                th:formaction="@{/stagemanager/deleteArea/{id}(id=${area.id})}"
+                                                th:text="#{general.actions.delete}">Edit area</button>
+                                        <a class="btn btn-primary"
+                                           th:if="${area.isLocked}"
+                                           th:href="@{/festival/{festival}/stagemanager/toggleStatus/{id}
+                                                                    (id=${area.id}, festival=${festival.id})}"
+                                           th:text="#{stagemanager.areas.unlock}"></a>
+                                        <a class="btn btn-primary"
+                                           th:unless="${area.isLocked}"
+                                           th:href="@{/festival/{festival}/stagemanager/toggleStatus/{id}
+                                                                (id=${area.id}, festival=${festival.id})}"
+                                           th:text="#{stagemanager.areas.lock}"></a>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{stagemanager.button.addArea} + ':'">Add area</div>
+                <div class="panel-body">
+                    <form th:action="@{/stagemanager/addArea/{id}(id=${festival.id})}"
+                          th:object="${name}" method="post">
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <div class="form-group">
+                                    <label th:text="#{stagemanager.area.label.name}">Name</label>
+                                    <input type="text" required="required" class="form-control" th:field="*{name}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label th:text="#{general.areatype}">Area type</label>
+                                    <select class="form-control" th:field="*{type}">
+                                        <option th:value="ENTRY"
+                                        th:text="#{general.areatype.entry}">Admittance</option>
+                                        <option th:value="STAGE"
+                                                th:text="#{general.areatype.stage}">Stage</option>
+                                        <option th:value="CATERING"
+                                                th:text="#{general.areatype.catering}">Catering</option>
+                                        <option th:value="MEDICAL"
+                                                th:text="#{general.areatype.medical}">Medical</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label th:text="#{stagemanager.area.label.capacity}">Capacity</label>
+                                    <input type="number" min="1" required="required" class="form-control"
+                                           th:field="*{capacity}"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success"
+                                    th:text="#{stagemanager.button.addArea}">Add area</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+	</body>
+</html>

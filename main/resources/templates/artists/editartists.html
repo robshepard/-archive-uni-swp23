@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+		<link rel="stylesheet" th:href="@{/resources/css/style.css}">
+		<title th:text="#{stagemanager.header}">Welcome!</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{artists.edit.header}">Edit Artist</h2>
+                <ul class="breadcrumb">
+                    <li>
+                        <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/festivals/{id}/artists(id=${festival.id})}" th:text="#{artists.header}">Festival</a>
+                    </li>
+                    <li class="active" th:text="#{artists.edit.header}">Festival-Location</li>
+                </ul>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading"
+                     th:text="#{artists.edit.header}">Edit Artist</div>
+                <div class="panel-body">
+                    <form th:action="@{/festivals/{fid}/artists/{aid}/edit(fid=${festival.id}, aid=${artist.id})}" 
+                            th:object="${artist}" method="post">
+                        <div class="form-group">
+                            <label th:text="#{general.label.name}">Name</label>
+                            <input type="text" required class="form-control" th:field="*{name}" />
+                            <label th:text="#{artists.salary}">Salary</label>
+                            <input type="number" step="0.01" required class="form-control" th:field="*{salary}"/>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success"
+                                    th:text="#{general.actions.edit}">Edit Artist
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div> 
+        </section>
+	</body>
+</html>

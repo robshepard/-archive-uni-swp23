@@ -1,0 +1,34 @@
+/*
+    In this file we style colors which will override bootstrap3 colors according to the corporate design of FVIV.
+ */
+
+:root {
+    --primary: #335ca8;
+    --onPrimary: #ffffff;
+    --primaryContainer: #d8e2ff;
+    --onPrimaryContainer: #001a43;
+
+    --secondary: #ffb68b;
+    --onSecondary: #522300;
+    --secondaryContainer: #ffdbc8;
+    --onSecondaryContainer: #321300;
+
+    --tertiary: #9c348b;
+    --onTertiary: #ffffff;
+    --tertiaryContainer: #ffd7ef;
+    --onTertiaryContainer: #3a0031;
+
+    --error: #ba1a1a;
+    --onError: #ffffff;
+    --errorContainer: #ffdad6;
+    --onErrorContainer: #410002;
+
+    --background: #fcffdc;
+    --onBackground: #191e00;
+    --surface: #fcffdc;
+    --onSurface: #191e00;
+
+    --outline: #757780;
+    --surfaceVariant: #e1e2ec;
+    --onSurfaceVariant: #44474f;
+}

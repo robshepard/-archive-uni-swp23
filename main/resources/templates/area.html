@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="${area.name}">Area</title>
+	</head>
+	<body>
+    <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+
+    <section layout:fragment="content" class="container">
+        <div class="page-header">
+            <h2 th:text="#{stagemanager.header}">Stagemanager</h2>
+            <ul class="breadcrumb">
+                <li>
+                    <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                </li>
+                <li>
+                    <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                </li>
+                <li>
+                    <a th:href="@{/festival/{id}/stagemanager(id=${festival.id})}"
+                       th:text="#{stagemanager.areas.header}">Areas</a>
+                </li>
+                <li class="active" th:text="${area.name}">areaName</li>
+            </ul>
+        </div>
+
+        <div class="panel panel-default">
+            <div class="panel-heading" th:text="#{stagemanager.event.table.header}">Events</div>
+            <div class="panel-body">
+                <span th:if="${area.type == 'STAGE'}">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th th:text="#{stagemanager.event.name}">Name</th>
+                            <th th:text="#{stagemanager.event.artist}">Artist</th>
+                            <th th:text="#{stagemanager.event.start}">Start</th>
+                            <th th:text="#{stagemanager.event.end}">End</th>
+                            <th th:text="#{stagemanager.event.actions}">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="event : ${events}">
+                            <td th:text="${event.name}">5</td>
+                            <td th:text="${event.artist.name}">5</td>
+                            <td th:text="${event.startTime}">5</td>
+                            <td th:text="${event.endTime}">5</td>
+                            <td>
+                                <form action="" method="post">
+                                    <button type="submit" class="btn btn-danger"
+                                            th:formaction="@{/stagemanager/area/{aid}/deleteEvent/{eid}(aid=${area.id}, eid=${event.id})}"
+                                            th:text="#{general.actions.delete}">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div th:if="${error}" class="error-message">
+                    <p th:text="'&#9432; ' + #{stagemanager.event.error}">Error</p>
+                </div>
+
+                <form th:action="@{/stagemanager/area/{id}/createEvent(id=${area.id})}"
+                      th:object="${event}" method="post">
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <input type="text" required="required" class="form-control" th:field="*{name}"/>
+                        </div>
+                        <div class="form-group">
+                            <select class="form-control" th:field="*{artist}">
+                                <option th:each="artist : ${artist}" th:value="${artist.id}"
+                                        th:text="${artist.name}"></option>
+                            </select>
+                        </div>
+                        <div class="input-group date">
+                            <input type="datetime-local" required="required" class="form-control" th:field="*{startTime}"/>
+                        </div>
+                        <div class="form-group">
+                            <input type="datetime-local" required="required" class="form-control" th:field="*{endTime}"/>
+                        </div>
+                        <button type="submit" class="btn btn-success"
+                                th:text="#{stagemanager.area.addEvent}">Add Event</button>
+                    </div>
+                </form>
+            </span>
+
+                <br>
+                <form th:action="@{/festival/{id}/stagemanager(id=${festival.id})}">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="'&larr; ' + #{general.actions.back}">Back</button>
+                </form>
+            </div>
+        </div>
+    </section>
+	</body>
+</html>

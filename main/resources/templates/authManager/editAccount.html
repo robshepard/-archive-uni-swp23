@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{authmanager.header}">User management</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{authmanager.header}">User management</h2>
+            </div>
+
+            <!-- employee info panel
+            <div class="panel panel-default" sec:authorize="hasRole('ROLE_MANAGER')">
+                <div class="panel-heading" th:text="#{authedit.panel.info.heading}">User info</div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <h5 th:text="#{authedit.info.firstname}">Firstname</h5>
+                                <label  th:text="${editedUser.getUserAccount().getFirstname()}">Firstname</label>
+                            </div>
+                            <div class="form-group">
+                                <h5 th:text="#{authedit.info.lastname}">Lastname</h5>
+                                <label th:text="${editedUser.getUserAccount().getLastname()}">Lastname</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <h5 th:text="#{authmanager.table.username}">Username</h5>
+                                <label th:text="${editedUser.getUserAccount().getUsername()}">Username</label>
+                            </div>
+                            <div class="form-group">
+                                <h5 th:text="#{authedit.info.rate}">Role</h5>
+                                <label th:text="${editedUser.getRateFormatted()}">Rate</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>   end employee info panel -->
+
+            <!-- employee edit panel -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{authmanager.panel.heading.editEmployee}">Edit employee</div>
+                <div class="panel-body">
+                    <form method="post" sec:authorize="hasRole('ROLE_MANAGER')"
+                          th:action="@{/editAccount/{id}(id = ${editedId})}">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="firstname" th:text="#{authedit.info.firstname}">Firstname</label>
+                                    <input class="form-control" type="text" name="firstname" id="firstname"
+                                           th:placeholder="${editedUser.getUserAccount().firstname}">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastname" th:text="#{authedit.info.lastname}">Lastname</label>
+                                    <input class="form-control" type="text" name="lastname" id="lastname"
+                                           th:placeholder="${editedUser.getUserAccount().lastname}">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="username" th:text="#{authmanager.table.username}">Username</label>
+                                    <input class="form-control" type="text" name="username" id="username"
+                                           th:placeholder="${editedUser.getUserAccount().username}">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="rate" th:text="#{authmanager.table.rate}">Rate</label>
+                                    <input class="form-control" type="number" name="rate" id="rate" min="0" step="0.01"
+                                           th:placeholder="${editedUser.rateFormatted}">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <small class="form-text text-muted"
+                                           th:text="'&#9432; ' + #{authedit.label.emptyTooltip}">
+                                        Enter usernames separated with commas.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-1">
+                                <div class="form-group">
+                                    <button class="btn btn-success" type="submit" th:text="#{general.action.save}"
+                                            id="saveButton" name="saveButton">Save</button>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="alert alert-danger" role="alert"
+                                     th:text="${error}" th:if="${error}">Rate cannot be negative</div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div> <!-- end employee edit panel -->
+        </section>
+	</body>
+</html>

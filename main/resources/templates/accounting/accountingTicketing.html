@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+        <title th:text="#{accounting.title}">Accounting</title>
+    </head>
+
+    <body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{accounting.title}">Accounting</h2>
+
+                <!-- Active Festival selector -->
+                <form class="form form-inline" method="post" th:action="@{/accounting/ticketing/setActiveFestival}">
+                    <div class="form-group">
+                        <select class="form-control" name="newSelectedFestivalId" onchange="this.form.submit()">
+                            <option selected disabled th:text="#{authmanager.select.option.choose}"></option>
+                            <option th:value="${0}" th:selected="${0 == activeFestivalId}"
+                                    th:text="#{accounting.select.option.all.festivals}"></option>
+                            <option th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                    </div>
+                </form> <!-- end active festival selector -->
+            </div>
+
+            <ul class="nav nav-pills nav-justified">
+                <li role="presentation"><a th:href="@{/accounting}" th:text="#{accounting.header.overview}">Overview</a></li>
+                <li role="presentation"><a th:href="@{/accounting/catering}" th:text="#{accounting.header.catering}">Catering</a></li>
+                <li role="presentation" class="active"><a th:href="@{/accounting/ticketing}" th:text="#{accounting.header.ticketing}">Ticketing</a></li>
+                <li role="presentation"><a th:href="@{/accounting/employees}" th:text="#{accounting.header.employees}">Wages</a></li>
+            </ul>
+            <br>
+
+            <!-- Ticketing Revenue Section -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{accounting.ticketing.revenue}"></div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>Customer Name</th>
+                                <th>Ticket Type</th>
+                                <th>Price</th>
+                                <th>Transaction Time</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="record : ${ticketingTransactions}">
+                                <td th:text="${record.customerName}"></td>
+                                <td th:text="${record.itemName}"></td>
+                                <td th:text="${record.sellingPrice}"></td>
+                                <td th:text="${#temporals.format(record.transactionTime, 'yyyy-MM-dd HH:mm')}"></td>
+                            </tr>
+                            <tfoot>
+                            <tr>
+                                <th colspan="2">Total Profit</th>
+                                <th th:text="${totalProfit}"></th>
+                            </tr>
+                            </tfoot>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="*{areaName}">Area</title>
+	</head>
+	<body>
+    <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+
+    <section layout:fragment="content" class="container">
+        <div class="page-header">
+            <h2 th:text="#{feslocation.header}">Festival-Location</h2>
+            <ul class="breadcrumb">
+                <li>
+                    <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                </li>
+                <li>
+                    <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                </li>
+                <li class="active" th:text="#{feslocation.header}">Festival-Location</li>
+            </ul>
+        </div>
+
+        <div class="panel panel-default">
+            <div class="panel-heading" th:text="#{general.label.location}">Location</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th th:text="#{festival.header}">Festival</th>
+                            <th th:text="#{general.label.location}">Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="all : ${all}">
+                            <td th:text="${all.festival.name}">5</td>
+                            <td th:text="${all.location.name}">5</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div th:if="${error}" class="error-message">
+                    <p th:text="'&#9432; ' + #{feslocation.error}">Error</p>
+                </div>
+
+                <form th:action="@{/festival/{id}/addFeslocation(id=${festival.id})}" th:object="${feslocation}" method="post">
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <select th:field="*{location}">
+                                <option th:each="locationselect : ${locationselect}" th:value="${locationselect.id}"
+                                        th:text="${locationselect.name}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-success"
+                                th:text="#{general.actions.edit}">edit</button>
+                        </div>
+                    </div>
+                </form>
+    </section>
+	</body>
+</html>

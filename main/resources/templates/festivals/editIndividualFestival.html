@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+		<link rel="stylesheet" th:href="@{/resources/css/style.css}">
+	</head>
+	<body>
+    <section layout:fragment="content" class="container">
+        <div class="page-header">
+            <h2 th:text="#{festivals.header}">Festivalsmanager</h2>
+            <ul class="breadcrumb">
+                <li>
+                    <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                </li>
+                <li class="active" th:text="*{festival.name}">festivalName</li>
+            </ul>
+        </div>
+
+        <div class="panel panel-default">
+            <div class="panel-heading" th:text="#{general.label.actions}">Actions</div>
+
+            <div class="panel-body">
+                <div class="form-group">
+                    <a class="btn btn-primary" 
+                        th:text="#{festival.edit.location}"
+                        th:href="@{/festival/{id}/location(id=${festival.id})}">Location hinzufügen</a> <br>
+                </div>
+                <div class="form-group">
+                    <a class="btn btn-primary"
+                        th:text="#{festival.edit.area}"
+                        th:href="@{/festival/{id}/stagemanager(id=${festival.id})}">Bereiche bearbeiten</a> <br>
+                </div>
+                <div class="form-group">
+                    <a class="btn btn-primary"
+                        th:text="#{festival.edit.image}"
+                        th:href="@{/festival/{id}/image(id=${festival.id})}">Festivalgelände bearbeiten</a> <br>
+                </div>
+                <div class="form-group">
+                    <a class="btn btn-primary"
+                        th:text="#{festival.edit.artists}"
+                        th:href="@{/festivals/{id}/artists(id=${festival.id})}">Künstler bearbeiten</a> <br>
+                </div>
+            </div>
+        </div>
+    </section>
+	</body>
+</html>

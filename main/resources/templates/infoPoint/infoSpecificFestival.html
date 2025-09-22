@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{infopoint.header}">InfoPoint</title>
+    </head>
+    <body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="${festival.name}">Festival name</h2>
+                <h6>
+                    <span style="padding-left: 5px"></span>
+                    <span class="glyphicon glyphicon-calendar"></span>
+                    <span th:text="${festival.startFormatted}">start</span>
+                    <strong> &#8674; </strong>
+                    <span th:text="${festival.endFormatted}">end</span>
+                    <span style="padding-inline: 8px"></span>
+                    <span class="glyphicon glyphicon-map-marker"></span>
+                    <span th:unless="${festivalLocation.isPresent()}"
+                          th:text="#{infopoint.festival.tooltip.notAvailable}">Not available</span>
+                    <span th:if="${festivalLocation.isPresent()}"
+                          th:text="${festivalLocation.get().location.name}
+                          + ' (' + ${festivalLocation.get().location.address} +')'"></span>
+                </h6>
+            </div>
+
+            <!-- festival map panel -->
+            <h3 th:text="#{infopoint.festival.panel.header.festivalMap}" style="padding-top: 14px">General info</h3>
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <span class="glyphicon glyphicon-info-sign" th:unless="${festivalImage.present}"></span>
+                    <span th:unless="${festivalImage.present}"
+                          th:text="#{infopoint.festival.tooltip.noMap}">
+                        &#9432; No festival map available.
+                    </span>
+                    <span th:if="${festivalImage.present}">
+                        <img th:src="@{'/images/' + ${festivalImage.get().id}}"
+                             th:alt="${festivalImage.get().displayName}"
+                             style="max-width: 100%; border-radius: 5px" />
+                    </span>
+                </div>
+            </div>
+            <hr> <!-- end general info panel -->
+
+            <!-- fallback panel if Festival is event without areas -->
+            <h3 th:text="#{stagemanager.areas.header}" style="padding-top: 14px">Areas</h3>
+            <div class="panel panel-default" th:if="${allAreas.isEmpty()}">
+                <div class="panel-body">
+                    <span class="glyphicon glyphicon-info-sign"></span>
+                    <span th:text="#{infopoint.festival.tooltip.noAreas}">
+                        Festival is not divided into areas.
+                    </span>
+                </div>
+            </div>  <!-- end fallback panel -->
+
+            <!-- looping area panels -->
+            <div class="panel panel-default" th:each="area : ${allAreas}">
+                <div class="panel-heading">
+                    <span th:text="${area.name}">Area name</span>
+                    <span th:if="${area.islocked}" class="btn-danger" th:text="#{general.areatype.locked}">Blocked</span>
+                    <span class="pull-right" th:switch="${area.type.toUpperCase()}">
+                        <span th:case="ENTRY">
+                            <span class="glyphicon glyphicon-qrcode"></span>
+                            <span th:text="#{general.areatype.entry}">Admittance</span>
+                        </span>
+                        <span th:case="STAGE">
+                            <span class="glyphicon glyphicon-music"></span>
+                            <span th:text="#{general.areatype.stage}">Stage</span>
+                        </span>
+                        <span th:case="CATERING">
+                            <span class="glyphicon glyphicon-cutlery"></span>
+                            <span th:text="#{general.areatype.catering}">Catering</span>
+                        </span>
+                        <span th:case="MEDICAL">
+                            <span class="glyphicon glyphicon glyphicon-plus"></span>
+                            <span th:text="#{general.areatype.medical}">Medical</span>
+                        </span>
+                    </span>
+                </div>
+
+                <!-- fallback panel if Festival is event without areas -->
+                <div class="panel-body" th:if="${eventManager.findByArea(area).isEmpty()}">
+                    <span class="glyphicon glyphicon-info-sign"></span>
+                    <span th:text="#{infopoint.festival.tooltip.areaNoEvents}">
+                        This area has no events.
+                    </span>
+                </div>
+
+                <div class="panel-body" th:unless="${eventManager.findByArea(area).isEmpty()}">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th th:text="#{general.label.event}">Event</th>
+                            <th th:text="#{general.label.artist}">Artist</th>
+                            <th th:text="#{general.label.start}">Start</th>
+                            <th th:text="#{general.label.end}">End</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="event : ${eventManager.findByArea(area)}">
+                            <td th:text="${event.name}">name</td>
+                            <td th:text="${event.artist.name}">artist</td>
+                            <td th:text="${event.startFormatted}">start</td>
+                            <td th:text="${event.endFormatted}">end</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- end looping area panels -->
+
+        </section>
+    </body>
+</html>

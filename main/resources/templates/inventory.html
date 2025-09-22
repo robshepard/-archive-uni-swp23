@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+    <title>Inventory Management</title>
+</head>
+<body>
+    <section layout:fragment="content" class="container">
+        <div class="page-header">
+            <h2>Inventory Management</h2>
+        </div>
+
+        <!-- Inventory List -->
+        <div class="panel panel-default">
+            <div class="panel-heading">Items</div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Festival</th>
+                        <th>Area</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${inventoryItems}">
+                        <td th:text="${item.name}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td th:text="${item.festival != null ? item.festival.name : 'None'}"></td>
+                        <td th:text="${item.area != null ? item.area.name : 'None'}"></td>
+                        
+                        <td>
+                            <details>
+                                <summary class="btn btn-primary">Edit</summary>
+                                <div class="edit-form">
+                                    <form th:action="@{'/editItem/' + ${item.id}}" method="post">
+                                        <input type="hidden" class="form-control" name="originalName" th:value="${item.name}"/>
+                            
+                                        <div class="form-group">
+                                            <label>Item Name</label>
+                                            <input type="text" class="form-control" name="name" th:value="${item.name}" required/>
+                                        </div>
+                            
+                                        <div class="form-group">
+                                            <label>Quantity</label>
+                                            <input type="number" class="form-control" name="quantity" th:value="${item.quantity}" min="0" required/>
+                                        </div>
+                            
+                                        <!-- Festival Dropdown -->
+                                        <div class="form-group">
+                                            <label>Festival</label>
+                                            <select class="form-control" name="festivalId">
+                                                <option value="">None</option>
+                                                <option th:each="festival : ${festivals}" th:value="${festival.id}" th:text="${festival.name}" th:selected="${festival.id == item.festival?.id}"></option>
+                                            </select>
+                                        </div>
+                            
+                                        <!-- Area Dropdown -->
+                                        <div class="form-group">
+                                            <label>Area</label>
+                                            <select class="form-control" name="areaId">
+                                                <option value="">None</option>
+                                                <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.name}" th:selected="${area.id == item.area?.id}"></option>
+                                            </select>
+                                        </div>
+                            
+                                        <div class="form-group">
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </details>
+                            <!-- Delete Button -->
+                            <form th:action="@{/deleteItem/{id}(id=${item.id})}" method="post">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add New Item -->
+        <div class="panel panel-default">
+            <div class="panel-heading">Add New Item</div>
+            <form style="padding: 8px" th:action="@{/addNewItem}" method="post">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" class="form-control" name="name" placeholder="Item Name" required/>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" class="form-control" name="quantity" placeholder="Quantity" min="0" required/>
+                </div>
+
+                <!-- Festival Dropdown -->
+                <div class="form-group">
+                    <label>Festival</label>
+                    <select class="form-control" name="festivalId">
+                        <option value="">None</option>
+                        <option th:each="festival : ${festivals}" th:value="${festival.id}" th:text="${festival.name}"></option>
+                    </select>
+                </div>
+
+                <!-- Area Dropdown -->
+                <div class="form-group">
+                    <label>Area</label>
+                    <select class="form-control" name="areaId">
+                        <option value="">None</option>
+                        <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.name}"></option>
+                    </select>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-warning">
+                    <p th:text="${errorMessage}"></p>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

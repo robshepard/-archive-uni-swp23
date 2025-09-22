@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{index.header}">Welcome!</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 sec:authorize="!isAuthenticated()" th:text="#{index.header}">Welcome!</h2>
+                <h2 sec:authorize="isAuthenticated()" th:text ="${'Hallo ' + #authentication?.getName()}">Hallo User</h2>
+            </div>
+        </section>
+	</body>
+</html>

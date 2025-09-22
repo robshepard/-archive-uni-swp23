@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+		<link rel="stylesheet" th:href="@{/resources/css/style.css}">
+		<title th:text="#{stagemanager.header}">Welcome!</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{artists.header}">Artists</h2>
+                <ul class="breadcrumb">
+                    <li>
+                        <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                    </li>
+                    <li class="active" th:text="#{artists.header}">Artists</li>
+                </ul>
+            </div>
+
+            <div th:if="${error}" class="error-message">
+                <p th:text="'&#9432; ' + #{artists.error}">Error</p>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{festivals.breadcrumb.overview} + ':'">Festivals</div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th th:text="#{general.label.name}">Name</th>
+                            <th th:text="#{artists.salary}">Salary</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="artist : ${artists}">
+                            <td th:text="${artist.name}">name</td>
+                            <td th:inline="text">[[${#numbers.formatDecimal(artist.salary, 1, 'COMMA', 2, 'POINT')}]] €</td>
+                            <td>
+                                <form method="post" th:action="@{/festivals/{fid}/artists/{aid}/delete(fid=${festival.id}, aid=${artist.id})}">
+                                    <a class="btn btn-primary" th:text="#{general.actions.edit}"
+                                       th:href="@{/festivals/{fid}/artists/{aid}(fid=${festival.id}, aid=${artist.id})}">Edit</a>
+                                    <button class="btn btn-danger" type="submit"
+                                            th:text="#{general.actions.delete}">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div> 
+
+            <div class="panel panel-default">
+                <div class="panel-heading"
+                     th:text="#{artists.addArtist} + ':'">Create artist</div>
+                <div class="panel-body">
+                    <form th:action="@{/festivals/{fid}/artists/create(fid=${festival.id})}" th:object="${newArtist}" method="post">
+                        <div class="form-group">
+                            <label th:text="#{general.label.name}">Name</label>
+                            <input type="text" required class="form-control" th:field="*{name}" />
+                            <label th:text="#{artists.salary}">Salary</label>
+                            <input type="number" step="0.01" required class="form-control" th:field="*{salary}"/>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success"
+                                    th:text="#{artists.addArtist}">Add artist
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+	</body>
+</html>

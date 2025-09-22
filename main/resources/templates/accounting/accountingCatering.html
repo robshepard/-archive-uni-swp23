@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+        <title th:text="#{accounting.title}"></title>
+    </head>
+
+    <body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{accounting.title}"></h2>
+
+                <!-- Active Festival selector -->
+                <form class="form form-inline" method="post" th:action="@{/accounting/catering/setActiveFestival}">
+                    <div class="form-group">
+                        <select class="form-control" name="newSelectedFestivalId" onchange="this.form.submit()">
+                            <option selected disabled th:text="#{authmanager.select.option.choose}"></option>
+                            <option th:value="${0}" th:selected="${0 == activeFestivalId}"
+                                    th:text="#{accounting.select.option.all.festivals}"></option>
+                            <option th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                    </div>
+                </form> <!-- end active festival selector -->
+            </div>
+
+            <ul class="nav nav-pills nav-justified">
+                <li role="presentation"><a th:href="@{/accounting}" th:text="#{accounting.header.overview}"></a></li>
+                <li role="presentation" class="active"><a th:href="@{/accounting/catering}" th:text="#{accounting.header.catering}"></a></li>
+                <li role="presentation"><a th:href="@{/accounting/ticketing}" th:text="#{accounting.header.ticketing}"></a></li>
+                <li role="presentation"><a th:href="@{/accounting/employees}" th:text="#{accounting.header.employees}"></a></li>
+            </ul>
+            <br>
+
+            <!-- Catering Revenue Section -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{accounting.panel.header.cateringRevenue}"></div>
+                <div class="panel-body">
+                    <!-- Transaction History Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Quantity Sold</th>
+                                <th>Selling Price</th>
+                                <th>Buying Price</th>
+                                <th>Profit</th>
+                                <th>Transaction Time</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="record : ${transactions}">
+                                <td th:text="${record.itemName}"></td>
+                                <td th:text="${record.quantitySold}"></td>
+                                <td th:text="${record.sellingPrice}"></td>
+                                <td th:text="${record.buyingPrice}"></td>
+                                <td th:text="${record.totalProfit}"></td>
+                                <td th:text="${#temporals.format(record.transactionTime, 'yyyy-MM-dd HH:mm')}"></td>
+                                <td>
+                                    <form th:action="@{/deleteTransaction/{id}(id=${record.id})}" method="post">
+                                        <button type="submit" class="btn btn-danger" th:text="#{catering.button.delete}"></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <!-- Display Cumulative Total Profit -->
+                            <tfoot>
+                            <tr>
+                                <th colspan="4">Total Profit</th>
+                                <th th:text="${totalProfit}"></th>
+                            </tr>
+                            </tfoot>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

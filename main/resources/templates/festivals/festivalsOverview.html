@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+		<link rel="stylesheet" th:href="@{/resources/css/style.css}">
+		<title th:text="#{stagemanager.header}">Welcome!</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{festivals.header}">Festivals</h2>
+                <ul class="breadcrumb">
+                    <li class="active" th:text="#{festivals.breadcrumb.overview}">Overview</li>
+                </ul>
+            </div>
+
+            <!-- all festivals panel -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{festivals.breadcrumb.overview} + ':'">Festivals</div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th th:text="#{general.label.name}">Name</th>
+                            <th th:text="#{general.label.start}">Start</th>
+                            <th th:text="#{general.label.end}">End</th>
+                            <th th:text="#{general.label.actions}">End</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="festival : ${assignedFestivals}">
+                            <td th:text="${festival.name}">name</td>
+                            <td th:text="${festival.startFormatted}">start</td>
+                            <td th:text="${festival.endFormatted}">end</td>
+                            <td>
+                                <form method="post" th:action="@{/festivals/deleteFestival/{id}(id=${festival.id})}">
+                                    <a class="btn btn-primary" th:text="#{general.actions.edit}"
+                                       th:href="@{/festivals/{id}(id=${festival.id})}">Edit</a>
+                                    <button class="btn btn-danger" type="submit"
+                                            th:text="#{general.actions.delete}">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- end all festivals panel -->
+
+            <div th:if="${error}" class="error-message">
+                <p th:text="'&#9432; ' + #{festivals.error}">Error</p>
+            </div>
+
+            <!-- start create festival panel -->
+            <div class="panel panel-default" sec:authorize="hasRole('ROLE_CREATE_FESTIVALS')">
+                <div class="panel-heading"
+                     th:text="#{festivals.panel.header.createFestival} + ':'">Create festival</div>
+                <div class="panel-body">
+                    <form th:action="@{/festivals/addFestival}" th:object="${emptyfestival}" method="post">
+                        <div class="form-group">
+                            <label th:text="#{general.label.name}">Name</label>
+                            <input type="text" required class="form-control" th:field="*{name}" />
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label th:text="#{general.label.start}">Start</label>
+                                    <input type="datetime-local" required class="form-control" th:field="*{start}"/>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label th:text="#{general.label.end}">Start</label>
+                                    <input type="datetime-local" required class="form-control" th:field="*{end}"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success"
+                                    th:text="#{festivals.action.addFestival}">Add festival
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div> <!-- end create festival panel -->
+        </section>
+	</body>
+</html>

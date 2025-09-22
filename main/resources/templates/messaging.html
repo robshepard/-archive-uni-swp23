@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{messaging.header}">Messaging system</title>
+    </head>
+    <body>
+        <script th:src="@{/bootstrap-3.4.1/js/bootstrap.js}"></script>
+
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{messaging.header}">Messaging system</h2>
+
+                <!-- Active Festival selector -->
+                <form class="form form-inline" method="post" th:action="@{/messaging/setActiveFestival}">
+                    <div class="form-group">
+                        <select class="form-control" name="newSelectedFestivalId" onchange="this.form.submit()">
+                            <option selected disabled
+                                    th:text="#{authmanager.select.option.choose}">Choose festival</option>
+                            <option th:each="festival : ${assignedFestivals}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                    </div>
+                </form> <!-- end active festival selector -->
+            </div>
+
+            <!-- Panel and Form for sending a message -->
+            <div class="panel panel-default" th:if="${activeFestivalId != -1}">
+                <div class="panel-heading">Send message</div>
+                <div class="panel-body">
+                    <form th:action="@{/createMessage}" method="post" role="form" th:fragment="createMessageForm">
+                        <!-- auto input sender username -->
+                        <input type="hidden" name="senderUsername" th:value="${#authentication.name}">
+                        <div class="form-group"
+                             sec:authorize="hasAnyRole('ROLE_PLANNING', 'ROLE_FESTIVALDIRECTOR', 'ROLE_MANAGER')">
+                            <label th:text="#{messaging.label.recipientNames}"
+                                   th:placeholder="#{messaging.label.recipientNames}">Recipient names</label>
+                            <input name="recNames" class="form-control" type="text"
+                                   th:placeholder="#{messaging.label.recipientNames}">
+                            <small class="form-text text-muted">
+                                <span class="glyphicon glyphicon-info-sign"></span>
+                                <span class="form-text text-muted"
+                                      th:text="#{messaging.label.usernamesCommasTooltip}">
+                                    Enter usernames separated with commas.
+                                </span>
+                            </small>
+                        </div>
+                        <div class="form-group" sec:authorize="isAuthenticated()">
+                            <label th:text="#{messaging.label.recipientRoles}">Recipient roles</label>
+                            <div>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="MANAGER"
+                                           th:text="#{general.roles.manager}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="STAFF"
+                                           th:text="#{general.roles.staff}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="CATERING"
+                                           th:text="#{general.roles.catering}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="SECURITY"
+                                           th:text="#{general.roles.security}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="PLANNING"
+                                           th:text="#{general.roles.planning}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="TICKETSALES"
+                                           th:text="#{general.roles.ticketsales}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="FESTIVALDIRECTOR"
+                                           th:text="#{general.roles.festivaldirector}">
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="recRoles" value="preventEmptyArgumentRoleCheck"
+                                           style="display:none" checked="checked"></label>
+                            </div>
+                            <small class="form-text text-muted">
+                                <span class="glyphicon glyphicon-info-sign"></span>
+                                <span class="form-text text-muted" th:text="#{messaging.label.rolesTooltip}">
+                                    Enter usernames separated with commas.
+                                </span>
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label th:text="#{messaging.label.messageSubject}"
+                                   th:placeholder="#{messaging.label.messageSubject}">
+                                Subject</label>
+                            <input name="subject" class="form-control" type="text" required="required"
+                                   th:placeholder="#{messaging.label.messageSubject}">
+                        </div>
+                        <div class="form-group">
+                            <label th:text="#{messaging.label.messageBody}"
+                                   th:placeholder="#{messaging.label.messageBody}">
+                                Message text</label>
+                            <textarea name="message" class="form-control" type="text" required="required"
+                                      th:placeholder="#{messaging.label.messageBody}"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <input hidden="hidden" th:value="${activeFestivalId}" name="activeFestivalId">
+                            <button type="submit" class="btn btn-success" id="sendMessageButton"
+                                    th:text="#{messaging.button.sendMessage}">Send message</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>  <!-- End sending panel -->
+
+            <!-- Panel to hold all the messages -->
+            <div class="panel panel-default" th:if="${activeFestivalId != -1}">
+                <div class="panel-body" th:unless="${unreadInFestival}">
+                    <span class="text-info"
+                          th:text="#{messaging.tooltip.noMessages} + ' &#128564;'">No messages &#128564;</span>
+                </div>
+
+                <div class="panel-body" th:if="${unreadInFestival}">
+                    <!-- Panel for individual message. Modify panel color for unread / read -->
+                    <div th:each="message : ${currentUserAuth.allMessages}"
+                         th:if="${message.getFestivalId() == activeFestivalId}"
+                         th:unless="${message.readStatus == true}">
+                        <div th:class="${message.readStatus ? 'panel panel-default' : 'panel panel-info'}">
+                            <div class="panel-heading">
+                                <div>
+                                    <strong class="text-left" th:text="${message.subject}">Sample subject</strong>
+                                    <span class="pull-right">
+                                        <label class="label label-default">
+                                            <span class="glyphicon glyphicon-time"></span>
+                                            <span th:text="${message.messageTime}">$time</span>
+                                            <span class="glyphicon glyphicon-calendar" style="margin-left: 5px"></span>
+                                            <span th:text="${message.messageDate}">$date</span>
+                                        </label>
+                                        <label style="margin-left: 5px">    <!-- colored sender label -->
+                                            <span th:if="${message.getSystemRole() == null}"
+                                                  th:switch="${userAccountManagement.get(message.senderUserId)
+                                                          .get().roles.toList().get(0).toString().toUpperCase()}">
+                                                <span th:case="'MANAGER'">
+                                                    <span class="label label-info"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.manager}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="STAFF">
+                                                    <span class="label label-default"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.staff}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="'CATERING'">
+                                                    <span class="label label-primary"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.catering}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="'SECURITY'">
+                                                    <span class="label label-primary"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.security}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="'PLANNING'">
+                                                    <span class="label label-success"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.planning}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="'TICKETSALES'">
+                                                    <span class="label label-primary"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.ticketsales}
+                                                          + ')'"></span>
+                                                </span>
+                                                <span th:case="'FESTIVALDIRECTOR'">
+                                                    <span class="label label-danger"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + ' (' + #{general.roles.festivaldirector}
+                                                          + ')'"></span>
+                                                </span>
+                                                <!-- * for default case -->
+                                                <span th:case="*">
+                                                    <span class="label label-info"
+                                                          th:text="${userAccountManagement.get(message.senderUserId)
+                                                          .get().username} + '(Role error)'"></span>
+                                                </span>
+                                            </span>
+                                            <span th:if="${message.getSystemRole() != null}" class="label label-info"
+                                                  th:text="#{general.roles.system}"></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="well well-sm" th:text="${message.text}">
+                                    Sample message body.
+                                </div>
+                                <form th:action="@{/deleteMessage}">
+                                    <input type="hidden" name="identifier" th:value="${message.id.identifier}">
+                                    <button type="submit" class="btn bg-info"
+                                            style="margin-top: -10px; margin-bottom: -4px"
+                                            th:unless="${message.readStatus}"
+                                            th:text="'&#128465; '+ #{messaging.message.button.markAsRead}"/>
+                                </form>
+                            </div>
+                        </div>  <!-- End inner panel -->
+                    </div> <!-- End of messages loop -->
+                </div>
+            </div> <!-- End of all messages panel -->
+        </section>
+    </body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.c̈̈̈̈ss}">
+
+		<title th:text="#{ticketing.header}">Welcome!</title>
+	</head>
+	<body>
+        <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{ticketing.header}">Ticketing</h2>
+
+                <!-- Active Festival selector -->
+                <form class="form form-inline" method="post" th:action="@{/ticketing/setActiveFestival}">
+                    <div class="form-group">
+                        <select class="form-control" name="newSelectedFestivalId" id="changeForm" onchange="this.form.submit()">
+                            <option selected disabled th:text="#{authmanager.select.option.choose}">Choose festival</option>
+                            <option th:each="festival : ${assignedFestivals}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                    </div>
+                </form> <!-- end active festival selector -->
+            </div>
+
+            <!-- create ticket panel -->
+            <div sec:authorize="hasAnyRole('ROLE_MANAGER', 'ROLE_FESTIVALDIRECTOR', 'ROLE_TICKETSALES')" th:if="${activeFestivalId!=-1}">
+                <div class="panel panel-default">
+                    <div class="panel-heading" th:text="#{ticketing.panel.heading.sales}">Ticket sales</div>
+                    <div class="panel-body">
+                        <form class="form-group" action="/createTicket" method="post">
+                            <div class="form-group">
+                                <input type="hidden" name="activeFestivalId" th:value="${activeFestivalId}">
+                            </div>
+                            <div class="form-group">
+                                <label for="ticketType">Type</label>
+                                <select id="ticketType" name="ticketType" class="form-control">
+                                    <option value="DAY" th:selected="${ticketType == 'DAY'}">Day</option>
+                                    <option value="WEEKEND" th:selected="${ticketType == 'WEEKEND'}">Weekend</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label th:text="#{ticketing.placeholder.ticketName}">Customer names</label>
+                                <input type="text" class="form-control" name="allNames" th:placeholder="#{ticketing.placeholder.ticketName}">
+                                <small class="form-text text-muted"
+                                   th:text="'&#9432; ' + #{ticketing.label.customerNamesCommasTooltip}">
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label th:text="#{ticketing.placeholder.ticketEmail}">Customer email</label>
+                                <input type="email" class="form-control" name="mail" id="customerMail" required="required" th:placeholder="#{ticketing.placeholder.ticketEmail}">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary" id="buyTicketButton" th:text="#{ticketing.button.createTicket}">Create Ticket</button>
+                                <strong class="alert alert-success" role="alert" th:text="${creationSuccess}" th:if="${creationSuccess}"></strong>
+                                <strong class="alert alert-info" role="alert" th:text="${emailError}" th:if="${emailError}">Invalid email credentials</strong>
+                                <strong class="alert alert-danger" role="alert" th:text="${nameError}" th:if="${nameError}"></strong>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>  <!-- end create ticket panel -->
+
+            <!-- check ticket panel -->
+            <div sec:authorize="hasAnyRole('ROLE_FESTIVALDIRECTOR', 'ROLE_SECURITY')" th:if="${activeFestivalId!=-1}">
+                <div class="panel panel-default">
+                    <div class="panel-heading" th:text="#{ticketing.panel.heading.checks}">Ticket checks</div>
+                    <div class="panel-body">
+                        <form class="form-group" action="/checkTicket" method="post">
+                            <div class="form-group">
+                                <input type="hidden" name="activeFestivalId" th:value="${activeFestivalId}">
+                            </div>
+                            <div class="form-group">
+                                <label th:text="#{ticketing.placeholder.ticketId}">Customer name</label>
+                                <input type="text" class="form-control" name="ticketNumber" th:placeholder="#{ticketing.placeholder.ticketId}">
+                                <small class="form-text text-muted"
+                                   th:text="'&#9401; ' + #{ticketing.label.ticketDayTypeTip}">
+                                </small>
+                            </br>
+                                <small class="form-text text-muted"
+                                   th:text="'&#9446; ' + #{ticketing.label.ticketWeekendTypeTip}">
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary" id="checkTicketButton" th:text="#{ticketing.button.checkTicket}">Check ticket</button>
+                                <strong class="alert alert-success" role="alert" th:text="'&#9401; ' +#{ticketing.alert.ticketChekSuccess}" th:if="${successday}" >Valid ticket</strong>
+                                <strong class="alert alert-danger" role="alert" th:text="'&#9401; ' +#{ticketing.alert.ticketDoesNotExist}" th:if="${errorday}">Invalid Ticket</strong>
+                                <strong class="alert alert-danger" role="alert" th:text=" #{ticketing.alert.ticketDoesNotExist}" th:if="${error}">Ticket already scanned</strong>
+                                <strong class="alert alert-success" role="alert" th:text="'&#9446; ' +#{ticketing.alert.ticketChekSuccess}" th:if="${successwek}" >Valid ticket</strong>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div> <!-- end check ticket panel -->
+
+            <!-- all tickets panel -->
+            <div sec:authorize="hasAnyRole('ROLE_MANAGER', 'ROLE_FESTIVALDIRECTOR')" th:if="${activeFestivalId!=-1}">
+                <div class="panel panel-default">
+                    <div class="panel-heading" th:text="#{ticketing.panel.heading.ticketOverview}">Ticket overview</div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th th:text="#{ticketing.table.header.ticketName}">Customer Name</th>
+                                <th th:text="#{ticketing.table.header.ticketId}">Ticket Number</th>
+                                <th th:text="#{ticketing.table.header.ticketType}">Type</th>
+                                <th th:text="#{ticketing.table.header.ticketStatus}">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${ticket.getFestivalId == activeFestivalId}" th:each="ticket : ${tickets}">
+                                <td th:text="${ticket.getCustomerName()}"></td>
+                                <td th:text="${ticket.getTicketID().getTicketNumber()}"></td>
+                                <td>
+                                        <div th:switch="${ticket.getTicketType()}">
+                                            <p th:case="'DAY'">
+                                                <span class="label label-default" >Day</span>
+                                            </p>
+                                            <p th:case="'WEEKEND'">
+                                                <span class="label label-primary" >Weekend</span>
+                                            </p>
+                                        </div>
+                                </td>
+                                <td th:text="${ticket.getStatus()}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>  <!-- end all tickets panel -->
+
+        </section>
+	</body>
+
+    <!--Sets the color of the status-->
+    <script>
+        var statuses = document.getElementsByClassName('status');
+        for (var i = 0; i < statuses.length; i++) {
+            switch (statuses[i].textContent) {
+                case 'ACTIVE':
+                    statuses[i].style.color = 'green';
+                    break;
+                case 'SCANNED':
+                    statuses[i].style.color = 'orange';
+                    break;
+                case 'INACTIVE':
+                    statuses[i].style.color = 'red';
+            }
+        }
+    </script>
+</html>

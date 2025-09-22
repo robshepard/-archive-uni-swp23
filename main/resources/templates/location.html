@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+        <title th:text="#{locationmanager.edit.location} ">Edit Location</title>
+    </head>
+
+    <body>
+        <section class="container" style="padding-top: 40px" layout:fragment="content">
+           <div class="page-header">
+               <h2 th:text="#{locationmanager.edit.location}">Edit Location</h2>
+           </div>
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="${locationForm.name}"></div>
+                <div class="panel-body">
+                    <form th:method="POST" th:object="${locationForm}">
+                        <div class="form-group">
+                            <label for="name" th:text="#{locationmanager.create.name}">Name</label>
+                            <input class="form-control" required="required" id="name" th:type="text" th:field="*{name}">
+                        </div>
+                        <div class="form-group">
+                            <label for="address" th:text="#{locationmanager.create.address}">Address</label>
+                            <input class="form-control" required="required" id="address" th:type="text" th:field="*{address}">
+                        </div>
+                        <div class="form-group">
+                            <label for="contact" th:text="#{locationmanager.create.contact}">Contact</label>
+                            <input class="form-control" required="required" id="contact" th:type="text" th:field="*{contact}">
+                        </div>
+                        <div class="form-group">
+                            <button class="btn   btn-success" th:method="submit" th:text="#{general.action.save}"></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

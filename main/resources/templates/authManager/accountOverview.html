@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{authmanager.header}">User management</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{authmanager.header}">User management</h2>
+                <form class="form form-inline" method="post" th:action="@{/authmanager/setActiveFestival}"
+                      sec:authorize="hasAnyRole('ROLE_PLANNING', 'ROLE_MANAGER')">
+                    <div class="form-group">
+                        <select class="form-control" id="newSelectedFestivalId" name="newSelectedFestivalId"
+                                onchange="this.form.submit()">
+                            <option selected disabled
+                                    th:text="#{authmanager.select.option.choose}">Choose festival</option>
+                            <option th:value="${0}" th:selected="${0 == activeFestivalId}"
+                                    th:text="#{authmanager.select.option.none}">Global Access</option>
+                            <option th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"> </option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                        <br>
+                        <small class="form-text text-muted">
+                            <span class="glyphicon glyphicon-info-sign"></span>
+                            <span class="form-text text-muted"
+                                  th:text="#{authmanager.tooltip.festivalSelectAffectsBoth}">
+                                    The selector affects both new employee creation as well as festival assignment.
+                                </span>
+                        </small>
+                    </div>
+                </form>
+            </div>
+            <!-- Section for creating users -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{authmanager.panel.heading.registerNewUser}"
+                     sec:authorize="hasAnyRole('ROLE_MANAGER', 'ROLE_SYSTEM')">Register employee</div>
+                <div class="panel-heading" th:text="#{authmanager.panel.heading.assignFestival}"
+                     sec:authorize="hasRole('ROLE_PLANNING')">Assign festival</div>
+                <div class="panel-body">
+                    <form method="post" role="form" th:action="@{/register}" th:object="${register}"
+                          sec:authorize="hasAnyRole('ROLE_MANAGER', 'ROLE_SYSTEM')">
+                        <div class="row">
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="firstname" th:text="#{authedit.info.firstname}">Firstname</label>
+                                    <input class="form-control" type="text" name="firstname" id="firstname"
+                                           th:placeholder="#{authedit.placeholder.firstname}" required="required">
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="lastname" th:text="#{authedit.info.lastname}">Lastname</label>
+                                    <input class="form-control" type="text" name="lastname" id="lastname"
+                                           th:placeholder="#{authedit.placeholder.lastname}" required="required">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="username" th:text="#{authmanager.table.username}">Username</label>
+                                    <input class="form-control" type="text" name="username" id="username"
+                                           th:placeholder="#{authmanager.placeholder.username}" required="required">
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="password" th:text="#{authmanager.table.password}">Password</label>
+                                    <input class="form-control" type="password" name="password" id="password"
+                                           th:placeholder="#{authmanager.placeholder.password}" required="required">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="role" th:text="#{authmanager.table.role}">Role</label>
+                                    <select class="form-control" name="role" id="role">
+                                        <option value="manager" th:text="#{general.roles.manager}">Manager</option>
+                                        <option value="staff" th:text="#{general.roles.staff}" sec:authorize="${hasRole('ROLE_MANAGER')}">Staff</option>
+                                        <option value="catering" th:text="#{general.roles.catering}" sec:authorize="${hasRole('ROLE_MANAGER')}">Catering</option>
+                                        <option value="security" th:text="#{general.roles.security}" sec:authorize="${hasRole('ROLE_MANAGER')}" >Security</option>
+                                        <option value="planning" th:text="#{general.roles.planning}" sec:authorize="${hasRole('ROLE_MANAGER')}">Planning</option>
+                                        <option value="ticketSales"
+                                                th:text="#{general.roles.ticketsales}" sec:authorize="${hasRole('ROLE_MANAGER')}">Ticket sales</option>
+                                        <option value="festivalDirector"
+                                                th:text="#{general.roles.festivaldirector}" sec:authorize="${hasRole('ROLE_MANAGER')}">Festival director</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="form-group">
+                                    <label for="rate" th:text="#{authmanager.table.rate}">Rate</label>
+                                    <input class="form-control" id="rate" name="rate" type="number" value="12.40" step="0.1"
+                                           th:placeholder="#{authmanager.placeholder.rate}" required="required">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success" id="createLoginButton"
+                                    th:text="#{authmanager.panel.heading.registerNewUser}">Create Login</button>
+                            <strong class="alert alert-danger" role="alert" th:text="${error}"
+                                    th:if="${error}">Rate cannot be negative</strong>
+                            <strong class="alert alert-success" role="alert" th:text="${success}"
+                                    th:if="${success}">Account created successfully</strong>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Section for seeing all users -->
+            <div class="panel panel-default" sec:authorize="hasAnyRole('ROLE_MANAGER', 'ROLE_PLANNING')">
+                <div class="panel-heading" th:text="#{authmanager.panel.heading.allUsers}">Register employee</div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th th:text="#{authmanager.table.username}">Username</th>
+                                <th th:text="#{authmanager.table.role}">Role</th>
+                                <th th:text="#{authmanager.table.festival}">Festival</th>
+                                <th th:text="#{authmanager.table.rate}">Rate</th>
+                                <th th:text="#{authmanager.table.hours}">Hours</th>
+                                <th th:text="#{authmanager.table.salary}">Salary</th>
+                                <th th:text="#{authmanager.table.actions}" sec:authorize="hasAnyRole('ROLE_PLANNING', 'ROLE_MANAGER')">Actions</th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody th:remove="all-but-first">
+                        <tr th:each="account : ${allAccounts}" th:if="${account.getUserAccount().getUsername() != 'admin'}">
+                            <div class="col-lg-6">
+                                <td>
+                                    <label name="username" th:text="${account.getUserAccount().getUsername()}"></label>
+                                </td>
+                                <ul th:each="role : ${account.getUserAccount().getRoles()}">
+                                    <td th:if="${role.getName() != 'CREATE_FESTIVALS'}">
+                                            <div th:switch="${role.getName()}">
+                                                <p th:case="'MANAGER'">
+                                                    <span class="label label-info"
+                                                          th:text="#{general.roles.manager}">Manager</span>
+                                                </p>
+                                                <p th:case="'STAFF'">
+                                                    <span class="label label-default"
+                                                          th:text="#{general.roles.staff}">Staff</span>
+                                                </p>
+                                                <p th:case="'CATERING'">
+                                                    <span class="label label-primary"
+                                                          th:text="#{general.roles.catering}">Catering</span>
+                                                </p>
+                                                <p th:case="'SECURITY'">
+                                                    <span class="label label-primary"
+                                                          th:text="#{general.roles.security}">Security</span>
+                                                </p>
+                                                <p th:case="'PLANNING'">
+                                                    <span class="label label-success"
+                                                          th:text="#{general.roles.planning}">Planning</span>
+                                                </p>
+                                                <p th:case="'TICKETSALES'">
+                                                    <span class="label label-primary"
+                                                          th:text="#{general.roles.ticketsales}">Ticketsales</span>
+                                                </p>
+                                                <p th:case="'FESTIVALDIRECTOR'">
+                                                    <span class="label label-danger"
+                                                          th:text="#{general.roles.festivaldirector}">Festival director</span>
+                                                </p>
+                                                <p th:case="'SYSTEM'">
+                                                    <span class="label label-info"
+                                                          th:text="#{general.roles.system}">System</span>
+                                                </p>
+                                                <!-- * for default case -->
+                                                <p th:case="*">ROLE ERROR!</p>
+                                            </div>
+                                    </td>
+                                </ul>
+                                <td>
+                                    <div class="form-group"
+                                         th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                                         th:if="${festival.id == account.getFestivalId() && editor != account.id}">
+                                        <span name="festival" th:text="${festival.name}"></span>
+                                    </div>
+                                    <div class="form-group" th:if="${account.festivalId == 0}">
+                                        <span name="festival" th:text="#{authmanager.label.global}"/>
+                                    </div>
+                                </td>
+                                <td>
+                                    <label name="rate"
+                                           th:text="${account.rateFormatted}"></label>
+                                </td>
+                                <td>
+                                    <label name="hours" th:text="${account.getHours()}"></label>
+                                </td>
+                                <td th:text="${totalWagesMap.get(account.getId())} ?: '0.00'">0.00</td>
+
+                                <td sec:authorize="hasRole('ROLE_MANAGER')">
+                                    <a th:href="@{/editAccount/{editedId}(editedId=${account.getId()})}"
+                                       href="editAccount.html">
+                                        <button class="btn btn-default" id="editAccountButton"
+                                                th:text="#{general.actions.edit}">Edit</button>
+                                    </a>
+                                </td>
+                            </div>
+                            <form class="form-inline" th:action="@{/authmanager/assignFestival}"
+                                  method="post" sec:authorize="hasAnyRole('ROLE_PLANNING', 'ROLE_MANAGER')">
+                                <td>
+                                    <div class="form-group">
+                                        <input type="hidden" class="hidden" name="username"
+                                               th:value="${account.getUserAccount().getUsername()}">
+                                        <button type="submit" class="btn btn-default" name="activeFestivalId"
+                                                th:text="#{authmanager.button.assignFestival}"
+                                                th:value="${activeFestivalId}">Assign festival</button>
+                                    </div>
+                                </td>
+                            </form>
+                            <form class="form-inline"
+                                  th:action="@{/authmanager/deleteAccount/{id}(id=${account.getUserAccount().getId()})}"
+                                method="post" sec:authorize="hasRole('ROLE_MANAGER')">
+                                <td>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-danger"
+                                                th:text="#{authmanager.button.deleteUser}" th:disabled="${account.getUserAccount().getUsername() == #authentication.name}">Delete</button>
+                                    </div>
+                                </td>
+                            </form>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+	</body>
+</html>

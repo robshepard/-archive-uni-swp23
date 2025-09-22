@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="*{areaName}">Area</title>
+	</head>
+	<body>
+    <script th:src="@{bootstrap-3.4.1/js/bootstrap.bundle.min.js}"></script>
+
+    <section layout:fragment="content" class="container">
+        <div class="page-header">
+            <h2 th:text="#{festivalImage.header}">Festival-Image</h2>
+                <ul class="breadcrumb">
+                    <li>
+                        <a th:href="@{/festivals}" th:text="#{festivals.breadcrumb.overview}">Overview</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/festivals/{id}(id=${festival.id})}" th:text="*{festival.name}">Festival</a>
+                    </li>
+                    <li class="active" th:text="#{festivalImage.header}">Festival-Image</li>
+                </ul>
+        </div>
+
+        
+        <h2 th:text="#{festivalImage.upload}">Image Upload</h2>
+
+        <form th:action="@{/festival/{id}/upload(id=${festival.id})}" class="form-inline"
+              method="post" enctype="multipart/form-data" th:object="${imageEntity}">
+            <div class="form-group">
+                <input class="form-control" type="file" name="file" required="required" accept="image/*" />
+                <button class="btn btn-success" type="submit">Upload</button>
+            </div>
+        </form>
+
+        <!-- Display the uploaded image if available -->
+        <div th:if="${festivalImage.isPresent()}">
+            <h3 th:text="#{festivalImage.image}">Uploaded Image</h3>
+            <img th:src="@{'/images/' + ${festivalImage.get().id}}"
+                 th:alt="${festivalImage.get().displayName}" style="max-width: 100%;" />
+            <form th:action="@{/festival/{id}/delete(id=${festival.id})}" method="post" th:object="${imageEntity}">
+                <button class="btn btn-danger" type="submit" th:text="#{general.actions.delete}">Delete</button>
+            </form>
+        </div>
+
+        
+    </section>
+	</body>
+</html>

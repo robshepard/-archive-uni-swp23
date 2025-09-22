@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+        <title th:text="#{locationmanager.edit.location} ">Edit Location</title>
+    </head>
+
+    <body>
+        <section class="container" style="padding-top: 40px" layout:fragment="content">
+           <div class="page-header">
+               <h2 th:text="#{locationmanager.location.details}">Edit Location</h2>
+           </div>
+            <!-- start location overview -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="${location.name}"></div>
+                <div class="panel-body">
+                    <label for="name" th:text="#{general.label.name} + ':'">Name</label>
+                    <p id="name" style="display: inline" th:text="${location.name}"></p>
+                    <br>        
+                    <label for="address" th:text="#{locationmanager.create.address} + ':'">Address</label>
+                    <p id="address" style="display: inline" th:text="${location.address}"></p>
+                    <br>
+                    <label for="contact" th:text="#{locationmanager.create.contact} + ':'">Contact</label>
+                    <p id="contact" style="display: inline" th:text="${location.contact}"></p>
+                </div>
+            </div>
+            <!-- end location overview -->
+            <!-- start festivals overview -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{nav.link.festivals} + ':'" ></div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th th:text="#{general.label.name}">Name</th>
+                            <th th:text="#{general.label.start}">Start</th>
+                            <th th:text="#{general.label.end}">End</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="festival : ${festivals}">
+                            <td th:text="${festival.name}">name</td>
+                            <td th:text="${festival.startFormatted}">start</td>
+                            <td th:text="${festival.endFormatted}">end</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- end festivals overview -->
+        </section>
+    </body>
+</html>

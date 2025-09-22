@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+    <title th:text="#{accounting.title}">Accounting</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<section layout:fragment="content" class="container">
+    <div class="page-header">
+        <h2 th:text="#{accounting.title}">Accounting</h2>
+        <!-- Active Festival selector -->
+        <form class="form form-inline" method="post" th:action="@{/accounting/setActiveFestival}">
+            <div class="form-group">
+                <select class="form-control" name="newSelectedFestivalId" onchange="this.form.submit()">
+                    <option selected disabled th:text="#{authmanager.select.option.choose}"></option>
+                    <option th:value="${0}" th:selected="${0 == activeFestivalId}"
+                            th:text="#{accounting.select.option.all.festivals}"></option>
+                    <option th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                            th:value="${festival.id}" th:text="${festival.name}"
+                            th:selected="${festival.id == activeFestivalId}"></option>
+                </select>
+                <button type="submit" class="btn btn-default">
+                    <span class="glyphicon glyphicon-refresh"/>
+                </button>
+            </div>
+        </form> <!-- end active festival selector -->
+    </div>
+
+    <ul class="nav nav-pills nav-justified">
+        <li role="presentation" class="active"><a th:href="@{/accounting}"
+                                                  th:text="#{accounting.header.overview}"></a></li>
+        <li role="presentation"><a th:href="@{/accounting/catering}"
+                                   th:text="#{accounting.header.catering}"></a></li>
+        <li role="presentation"><a th:href="@{/accounting/ticketing}"
+                                   th:text="#{accounting.header.ticketing}"></a></li>
+        <li role="presentation"><a th:href="@{/accounting/employees}"
+                                   th:text="#{accounting.header.employees}"></a></li>
+    </ul>
+    <br>
+
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <canvas id="accountingChart"></canvas>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var ctx = document.getElementById('accountingChart').getContext('2d');
+        var dailyTotals = [[${dailyTotals}]];
+        var labels = Object.keys(dailyTotals).filter(label => label !== 'totalEmployeeWages');
+
+        var cateringSpendingsData = labels.map(label => dailyTotals[label].cateringSpendings || 0);
+        var ticketingSpendingsData = labels.map(label => dailyTotals[label].ticketingSpendings || 0);
+        var cateringReturnsData = labels.map(label => dailyTotals[label].cateringReturns || 0);
+        var ticketingReturnsData = labels.map(label => dailyTotals[label].ticketingReturns || 0);
+        var employeeWagesData = labels.map(label => dailyTotals.totalEmployeeWages ? dailyTotals.totalEmployeeWages.employeeWages : 0);
+
+        var myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Catering Spendings',
+                        data: cateringSpendingsData,
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        stack: 'Spendings'
+                    },
+                    {
+                        label: 'Ticketing Spendings',
+                        data: ticketingSpendingsData,
+                        backgroundColor: 'rgba(255, 159, 64, 0.5)',
+                        stack: 'Spendings'
+                    },
+                    {
+                        label: 'Catering Returns',
+                        data: cateringReturnsData,
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        stack: 'Returns'
+                    },
+                    {
+                        label: 'Ticketing Returns',
+                        data: ticketingReturnsData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        stack: 'Returns'
+                    },
+                    {
+                        label: 'Employee Wages',
+                        data: employeeWagesData,
+                        backgroundColor: 'rgba(153, 102, 255, 0.5)',
+                        stack: 'Wages'
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+
+
+
+</section>
+</body>
+</html>

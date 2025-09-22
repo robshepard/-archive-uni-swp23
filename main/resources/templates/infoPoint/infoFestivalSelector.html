@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+	<head>
+		<meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+
+        <title th:text="#{infopoint.header}">InfoPoint</title>
+	</head>
+	<body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{infopoint.header}">InfoPoint</h2>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{infopoint.panel.header.availableFestivals}">Available Festivals</div>
+                <div class="list-group">
+                    <a class="list-group-item" th:each="festival : ${allFestivals}"
+                       th:href="@{/info/{festivalId}(festivalId=${festival.id})}">
+                        <span th:text="${festival.name}">Festival name</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+	</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" th:href="@{/bootstrap-3.4.1/css/bootstrap.css}">
+        <link rel="stylesheet" th:href="@{/fviv-css/fviv-cd.css}">
+        <title th:text="#{accounting.title}"></title>
+    </head>
+    <body>
+        <section layout:fragment="content" class="container">
+            <div class="page-header">
+                <h2 th:text="#{accounting.title}"></h2>
+
+                <!-- Active Festival selector -->
+                <form class="form form-inline" method="post" th:action="@{/accounting/employees/setActiveFestival}">
+                    <div class="form-group">
+                        <select class="form-control" name="newSelectedFestivalId" onchange="this.form.submit()">
+                            <option selected disabled th:text="#{authmanager.select.option.choose}"></option>
+                            <option th:each="festival : ${globalFestivalManager.readAllFestivals()}"
+                                    th:value="${festival.id}" th:text="${festival.name}"
+                                    th:selected="${festival.id == activeFestivalId}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-default">
+                            <span class="glyphicon glyphicon-refresh"/>
+                        </button>
+                    </div>
+                </form> <!-- end active festival selector -->
+            </div>
+
+            <ul class="nav nav-pills nav-justified">
+                <li role="presentation"><a th:href="@{/accounting}"
+                                                          th:text="#{accounting.header.overview}"></a></li>
+                <li role="presentation"><a th:href="@{/accounting/catering}"
+                                           th:text="#{accounting.header.catering}"></a></li>
+                <li role="presentation"><a th:href="@{/accounting/ticketing}"
+                                           th:text="#{accounting.header.ticketing}"></a></li>
+                <li role="presentation" class="active"><a th:href="@{/accounting/employees}"
+                                           th:text="#{accounting.header.employees}"></a></li>
+            </ul>
+            <br>
+
+            <!-- Employee Salary Section -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{accounting.panel.header.employeeSalary}"></div>
+                <div class="panel-body">
+                    <form action="/calculateWage" method="post" onsubmit="return validateWageForm()">
+                        <div class="form-group">
+                            <label for="username">Username:</label>
+                            <input type="text" id="username" name="username" required class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="startTime">Start Time:</label>
+                            <input type="datetime-local" id="startTime" name="startTime" required class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="endTime">End Time:</label>
+                            <input type="datetime-local" id="endTime" name="endTime" required class="form-control">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" th:text="#{accounting.employees.confirm}"></button>
+                    </form>
+
+                    <br>
+                    <div th:if="${wageMessage}" th:text="${wageMessage}" class="alert alert-info"></div>
+                </div>
+            </div>
+
+            <!-- Employee Work Records Section -->
+            <div class="panel panel-default">
+                <div class="panel-heading" th:text="#{accounting.employees.salary.details}"></div>
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Wage</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="record : ${workRecords}">
+                            <td th:text="${record.username}"></td>
+                            <td th:text="${#temporals.format(record.startTime, 'dd.MM.yyyy, HH:mm')}"></td>
+                            <td th:text="${#temporals.format(record.endTime, 'dd.MM.yyyy, HH:mm')}"></td>
+                            <td th:text="${record.wage}"></td>
+                        </tr>
+                        </tbody>
+
+                        <tfoot>
+                        <tr>
+                            <th colspan="3">Total Employee Cost</th>
+                            <th th:text="${totalEmployeeCost}"></th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+        </section>
+
+        <script>
+                function validateWageForm() {
+                var startTime = document.getElementById("startTime").value;
+                var endTime = document.getElementById("endTime").value;
+                if (new Date(startTime) >= new Date(endTime)) {
+                alert("End time must be after start time");
+                return false;
+            }
+                return true;
+            }
+        </script>
+
+    </body>
+</html>
